@@ -1,52 +1,25 @@
 
-name: Build unsigned IPA
+name: MintSigner
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+options:
+  bundleIdPrefix: com.mintlabs
+  deploymentTarget:
+    iOS: "16.0"
 
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: macos-15
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Build unsigned iOS app
-        run: |
-          xcodebuild \
-            -project MintSigner.xcodeproj \
-            -scheme MintSigner \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-      - name: Package IPA
-        run: |
-          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/MintSigner.app"
-          test -d "$APP"
-          mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$APP" "$RUNNER_TEMP/Payload/"
-          cd "$RUNNER_TEMP"
-          zip -qry MintSigner-unsigned.ipa Payload
-
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: MintSigner-unsigned-IPA
-          path: ${{ runner.temp }}/MintSigner-unsigned.ipa
-          if-no-files-found: error
+targets:
+  MintSigner:
+    type: application
+    platform: iOS
+    sources:
+      - path: ContentView.swift
+      - path: MintSignerApp.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mintlabs.mintsigner
+        PRODUCT_NAME: MINT SIGNER
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_CFBundleDisplayName: MINT SIGNER
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
