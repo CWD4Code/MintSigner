@@ -1,0 +1,21 @@
+name: MintSigner
+options:
+  bundleIdPrefix: com.mintlabs
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  MintSigner:
+    type: application
+    platform: iOS
+    sources:
+      - path: MintSigner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mintlabs.mintsigner
+        PRODUCT_NAME: MINT SIGNER
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_CFBundleDisplayName: MINT SIGNER
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
