@@ -1,14 +1,18 @@
+
 name: MintSigner
+
 options:
   bundleIdPrefix: com.mintlabs
   deploymentTarget:
     iOS: "16.0"
+
 targets:
   MintSigner:
     type: application
     platform: iOS
     sources:
-      - path: MintSigner
+      - path: ContentView.swift
+      - path: MintSignerApp.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mintlabs.mintsigner
