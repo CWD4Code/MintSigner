@@ -15,16 +15,16 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate project
+      - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build app
+      - name: Build unsigned iOS app
         run: |
           xcodebuild \
             -project MintSigner.xcodeproj \
@@ -37,10 +37,17 @@ jobs:
 
       - name: Package IPA
         run: |
-          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/MintSigner.app"
-          test -d "$APP"
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/MINT SIGNER.app"
+
+          if [ ! -d "$APP" ]; then
+            echo "ERROR: Built app not found"
+            find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 3 -name "*.app"
+            exit 1
+          fi
+
           mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/MINT SIGNER.app"
+
           cd "$RUNNER_TEMP"
           zip -qry MintSigner.ipa Payload
 
@@ -49,3 +56,4 @@ jobs:
         with:
           name: MintSigner-unsigned-IPA
           path: ${{ runner.temp }}/MintSigner.ipa
+          if-no-files-found: error
