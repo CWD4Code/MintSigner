@@ -1,17 +1,30 @@
+
 name: Build unsigned IPA
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
         run: |
           xcodebuild \
             -project MintSigner.xcodeproj \
@@ -24,12 +37,16 @@ jobs:
 
       - name: Package IPA
         run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/MintSigner.app"
+          test -d "$APP"
           mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/MintSigner.app" "$RUNNER_TEMP/Payload/"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
-          zip -qry MintSigner.ipa Payload
+          zip -qry MintSigner-unsigned.ipa Payload
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
         with:
           name: MintSigner-unsigned-IPA
-          path: ${{ runner.temp }}/MintSigner.ipa
+          path: ${{ runner.temp }}/MintSigner-unsigned.ipa
+          if-no-files-found: error
